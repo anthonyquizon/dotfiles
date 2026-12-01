@@ -24,6 +24,7 @@ w(){
     find . -type f \
         -not -path "*/node_modules/*" \
         -not -path "*/.git/*" \
+        -not -path "*/.build/*" \
         -not -path "*/dist/*" \
         -not -path "*/_site/*" \
         -not -path "*/_vendor/*" \
