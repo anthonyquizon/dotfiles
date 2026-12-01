@@ -18,6 +18,7 @@ ino <C-j> <Esc><Cmd>m .+1<CR>==gi| ino <C-k> <Esc><Cmd>m .-2<CR>==gi|
 xn <C-j> :m '>+1<CR>gv=gv| xn <C-k> :m '<-2<CR>gv=gv|
 nn <C-w>v <Cmd>echo "disabled"<CR>| nn <C-w>s <Cmd>echo "disabled"<CR>
 no <leader>; :call nerdcommenter#Comment(1, 'toggle')<CR>|                                      " NERD commenter installed in setup. ':' not <Cmd>: needs visual/count range
+let g:NERDCustomDelimiters = #{markdown: #{left: '#', right: ''}}|                              " md: '# ' comments (eg. bqn fences) instead of <!-- -->
 cno <C-a> <Home>| cno <C-e> <End>
 let g:fzf_vim = #{preview_window: ['right,50%,<50(hidden)', 'ctrl-/']}
 com! -bang -nargs=* Rg call fzf#vim#grep('rg --column --line-number --no-heading --color=always --smart-case -- '.shellescape(<q-args>), 1, fzf#vim#with_preview(#{options: '--delimiter : --nth 4..'}), <bang>0)
