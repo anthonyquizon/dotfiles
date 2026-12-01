@@ -102,6 +102,8 @@ aug Vimrc
   au BufRead,BufNewFile *.bqn setf bqn
   au FileType bqn syn match bqncom "#.*$" | hi link bqncom Comment
   au FileType bqn setl sts=2 ts=2 sw=2 et cms=#%s
+  au FileType markdown syn match bqncom "#.*$" contained | hi link bqncom Comment  " ```bqn fences: same highlighting as .bqn files
+  au FileType markdown syn region mdbqn matchgroup=markdownCodeDelimiter start="^\s*```\s*bqn\s*$" end="^\s*```\s*$" keepend contains=bqncom
   au FileType yaml setl ai< ci< si<
   au ModeChanged *:R* sil! iunmap jk
   au ModeChanged R*:* ino jk <Esc>
