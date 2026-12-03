@@ -67,8 +67,8 @@ endf
 " BQN keymap: \ prefix for glyphs, | prefix for extras
 let a ='`1234567890-= ~!@#$%^&*()_+ qwertyuiop[]  QWERTYUIOP{} asdfghjkl;''\ ASDFGHJKL:"| zxcvbnm,./    ZXCVBNM<>?   '
 let b ='˜˘¨⁼⌜´˝7∞¯•÷× ¬⎉⚇⍟◶⊘⎊⍎⍕⟨⟩√⋆ ⌽𝕨∊↑∧◁⊔⊏⊐π←→  ↙𝕎⍷𝕣⍋◀U⊑⊒⍳⊣⊢ ⍉𝕤↕𝕗𝕘⊸∘○⟜⋄↩\  ↖𝕊D𝔽𝔾«↺⌾»·˙| ⥊𝕩↓∨⌊□≡∾≍≠    ⋈𝕏C⍒⌈■≢≤≥⇐   '
-let c ='AdDESsTtoONkyRrQqZij01234)!@#*-_|'
-let d ="∀ΔΔ∃□□ᐪ◁○⬤ℕ✓☺ℝ↺▫▯Σᵢⱼ₀₁₂₃₄⁰¹²³꘎ⁿₙ|" | " g used for •SHOW
+let c ='AdDESsTtoONnkyRrQqZij01234)!@#*-_|'
+let d ="∀ΔΔ∃□□ᐪ◁○⬤ⁿₙ✓☺ℝ↺▫▯Σᵢⱼ₀₁₂₃₄⁰¹²³꘎ⁿₙ|" | " g used for •SHOW
 let[a,b]=map([a,b],{i,x->split(x,'\zs *')}) | let a+=['<space>']|let b+=['‿']
 for l in ['i','c']|for i in range(len(a))|exe escape(l.'no'.'\'.a[i].' '.b[i],'|')|endfor|endfor
 for l in ['i','c']|for i in range(len(c))|exe escape(l.'no'.'|'.c[i].' '.matchstr(d,'.',0,i+1),'|')|endfor|endfor
@@ -97,6 +97,21 @@ for [k, v] in items(#{j:'<Down>', k:'<Up>', h:'<Left>', l:'<Right>', n:'<Right><
   exe printf('ino <expr> %s mode()[0] ==# "R" ? "\%s" : "%s"', k, v, k)
 endfor | unl k v
 
+" ASCII art: paste any register (yy, V, <C-v>, "*) as a rectangle. assumes single-width chars, no tabs
+" <leader>p: beside everything on the rows it covers, [count] spaces gap (default 2). <leader>P: overwrite at cursor
+fu! PasteBlock(r, over, gap)
+  let b = getreg(a:r, 1, 1) | let l0 = line('.')
+  let c = a:over ? virtcol('.') - 1 : max(map(range(l0, min([l0 + len(b) - 1, line('$')])), 'strchars(getline(v:val))')) + a:gap
+  for i in range(len(b))
+    if l0 + i > line('$') | call append('$', '') | endif
+    let s = getline(l0 + i) | let s .= repeat(' ', c - strchars(s))
+    call setline(l0 + i, substitute(strcharpart(s, 0, c).b[i].strcharpart(s, c + strchars(b[i])), '\s\+$', '', ''))
+  endfor
+endf
+nn <leader>p <Cmd>call PasteBlock(v:register, 0, v:count ? v:count : 2)<CR>
+nn <leader>P <Cmd>call PasteBlock(v:register, 1, 0)<CR>
+nn <leader>v <Cmd>let &ve = &ve =~ 'all' ? 'block' : 'all'<CR><Cmd>set ve?<CR>|                " toggle free cursor (move past EOL to place <leader>P)
+
 aug Vimrc
   au!
   au BufRead,BufNewFile * if getline(1) =~ '^#!.*bqn$' | setf bqn | endif
@@ -104,6 +119,7 @@ aug Vimrc
   au FileType bqn syn match bqncom "#.*$" | hi link bqncom Comment
   au FileType bqn setl sts=2 ts=2 sw=2 et cms=#%s
   au FileType markdown syn match bqncom "#.*$" contained | hi link bqncom Comment  " ```bqn fences: same highlighting as .bqn files
+  au FileType markdown setl sts=2 ts=2 sw=2 et
   au FileType markdown syn region mdbqn matchgroup=markdownCodeDelimiter start="^\s*```\s*bqn\s*$" end="^\s*```\s*$" keepend contains=bqncom
   au FileType yaml setl ai< ci< si<
   au ModeChanged *:R* sil! iunmap jk
