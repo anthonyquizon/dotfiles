@@ -87,6 +87,18 @@ endf
 fu! ExpBQN(l)
   echo system('bqe '.shellescape(a:l))
 endf
+" markdown: dim full-line background of ```bqn fences (syntax hl can't reach past EOL, so extmarks)
+hi MdBqnBg ctermbg=235 guibg=#262626
+let s:mdbqn = nvim_create_namespace('mdbqn')
+fu! MdBqnBg()
+  call nvim_buf_clear_namespace(0, s:mdbqn, 0, -1)
+  let ls = getline(1, '$') | let inb = 0
+  for i in range(len(ls))
+    let o = ls[i] =~ '^\s*```\s*bqn\s*$' | let inb = inb || o
+    if inb | call nvim_buf_set_extmark(0, s:mdbqn, i, 0, #{line_hl_group: 'MdBqnBg'}) | endif
+    if !o && ls[i] =~ '^\s*```\s*$' | let inb = 0 | endif
+  endfor
+endf
 no <leader>ff <Cmd>call FmtBQN()<CR>
 xn <leader>e "vy<Cmd>call ExpBQN(@v)<CR>
 nn <leader>e <Cmd>call ExpBQN(getline('.'))<CR>
@@ -121,6 +133,7 @@ aug Vimrc
   au FileType markdown syn match bqncom "#.*$" contained | hi link bqncom Comment  " ```bqn fences: same highlighting as .bqn files
   au FileType markdown setl sts=2 ts=2 sw=2 et
   au FileType markdown syn region mdbqn matchgroup=markdownCodeDelimiter start="^\s*```\s*bqn\s*$" end="^\s*```\s*$" keepend contains=bqncom
+  au FileType,TextChanged,TextChangedI * if &ft ==# 'markdown' | call MdBqnBg() | endif
   au FileType yaml setl ai< ci< si<
   au ModeChanged *:R* sil! iunmap jk
   au ModeChanged R*:* ino jk <Esc>
