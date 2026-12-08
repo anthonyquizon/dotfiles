@@ -77,8 +77,8 @@ nn <Bar>r <Cmd>source $MYVIMRC<CR>
 nn <Bar>D mm:%s/•\(SHOW\<Bar>EXIT@\) //g<CR>:noh<CR>`m
 nn <Bar>d :s/•\(SHOW\<Bar>EXIT@\) //g<CR>:noh<CR>
 xn <Bar>d :s/\%V•\(SHOW\<Bar>EXIT@\) //gi<CR><Esc>
-ino <Bar>q •EXIT@<Space>| ino <Bar>Q •EXIT@<Space>
-nn <Bar>q i•EXIT@ <Esc>| nn <Bar>Q I•EXIT@ <Esc>| xn <Bar>q I•EXIT@ <Esc>
+ino <Bar>e •EXIT@<Space>| ino <Bar>E •EXIT@<Space>
+nn <Bar>e i•EXIT@ <Esc>| nn <Bar>E I•EXIT@ <Esc>| xn <Bar>e I•EXIT@ <Esc>
 ino <Bar>g •SHOW<Space>| ino <Bar>G •SHOW<Space>
 nn <Bar>g i•SHOW <Esc>| nn <Bar>G I•SHOW <Esc>| xn <Bar>g I•SHOW <Esc>
 fu! FmtBQN()
