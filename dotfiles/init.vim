@@ -19,6 +19,7 @@ xn <C-j> :m '>+1<CR>gv=gv| xn <C-k> :m '<-2<CR>gv=gv|
 nn <C-w>v <Cmd>echo "disabled"<CR>| nn <C-w>s <Cmd>echo "disabled"<CR>
 no <leader>; :call nerdcommenter#Comment(1, 'toggle')<CR>|                                      " NERD commenter installed in setup. ':' not <Cmd>: needs visual/count range
 let g:NERDCustomDelimiters = #{markdown: #{left: '#', right: ''}}|                              " md: '# ' comments (eg. bqn fences) instead of <!-- -->
+let g:markdown_fenced_languages = ['js=javascript']|                                            " md: highlight ```js fences as javascript
 cno <C-a> <Home>| cno <C-e> <End>
 let g:fzf_vim = #{preview_window: ['right,50%,<50(hidden)', 'ctrl-/']}
 com! -bang -nargs=* Rg call fzf#vim#grep('rg --column --line-number --no-heading --color=always --smart-case -- '.shellescape(<q-args>), 1, fzf#vim#with_preview(#{options: '--delimiter : --nth 4..'}), <bang>0)
@@ -87,14 +88,14 @@ endf
 fu! ExpBQN(l)
   echo system('bqe '.shellescape(a:l))
 endf
-" markdown: dim full-line background of ```bqn fences (syntax hl can't reach past EOL, so extmarks)
+" markdown: dim full-line background of ```bqn and ```js fences (syntax hl can't reach past EOL, so extmarks)
 hi MdBqnBg ctermbg=235 guibg=#262626
 let s:mdbqn = nvim_create_namespace('mdbqn')
 fu! MdBqnBg()
   call nvim_buf_clear_namespace(0, s:mdbqn, 0, -1)
   let ls = getline(1, '$') | let inb = 0
   for i in range(len(ls))
-    let o = ls[i] =~ '^\s*```\s*bqn\s*$' | let inb = inb || o
+    let o = ls[i] =~ '^\s*```\s*\(bqn\|js\)\s*$' | let inb = inb || o
     if inb | call nvim_buf_set_extmark(0, s:mdbqn, i, 0, #{line_hl_group: 'MdBqnBg'}) | endif
     if !o && ls[i] =~ '^\s*```\s*$' | let inb = 0 | endif
   endfor
