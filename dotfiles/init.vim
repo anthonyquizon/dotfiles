@@ -88,6 +88,36 @@ endf
 fu! ExpBQN(l)
   echo system('bqe '.shellescape(a:l))
 endf
+" BQN syntax, shared by .bqn files and ```bqn fences (c=' contained'). later rules win ties, so Mod2N after Mod1N.
+" primitives get bright role colours; user names (Fn, _m, _m_) plain white
+fu! BqnSyn(c)
+  let r = [['bqnFnN',   '\<[A-Z]\w*']
+       \, ['bqnMod1N', '\<_\w*']
+       \, ['bqnMod2N', '\<_\w*_\>']
+       \, ['bqnFn',    '[-+×÷⋆√⌊⌈|¬∧∨<>≠=≤≥≡≢⊣⊢⥊∾≍⋈↑↓↕«»⌽⍉/⍋⍒⊏⊑⊐⊒∊⍷⊔!𝕎𝕏𝔽𝔾𝕊]']
+       \, ['bqnMod1',  '[˙˜˘¨⌜⁼´˝`]']
+       \, ['bqnMod2',  '[∘○⊸⟜⌾⊘◶⎉⚇⍟⎊]']
+       \, ['bqnSub',  '[𝕨𝕩𝕗𝕘𝕤𝕣]\|•\w*']
+       \, ['bqnNum',  '\w\@<!¯\?\(\d\+\(\.\d\+\)\?\(e¯\?\d\+\)\?\|π\|∞\)']
+       \, ['bqnStr',  '"\([^"]\|""\)*"\|''.''\|@']
+       \, ['bqnAsgn', '[←⇐↩]']
+       \, ['bqnPunc', '[⟨⟩\[\]‿·{}()⋄,;:?]']
+       \, ['bqnCom',  '#.*$']]
+  for [g, p] in r | exe 'syn match' g '%'.p.'%' a:c | endfor
+  exe 'syn cluster bqnAll contains='.join(map(r, 'v:val[0]'), ',')
+endf
+hi bqnFn   ctermfg=114 guifg=#87d787 cterm=NONE gui=NONE
+hi bqnMod1 ctermfg=176 guifg=#d787d7 cterm=NONE gui=NONE
+hi bqnMod2 ctermfg=222 guifg=#ffd787 cterm=NONE gui=NONE
+hi bqnFnN ctermfg=255 guifg=#eeeeee cterm=NONE gui=NONE
+hi bqnMod1N ctermfg=255 guifg=#eeeeee cterm=NONE gui=NONE
+hi bqnMod2N ctermfg=255 guifg=#eeeeee cterm=NONE gui=NONE
+hi bqnSub  ctermfg=110 guifg=#87afd7
+hi bqnNum  ctermfg=216 guifg=#ffaf87
+hi bqnStr  ctermfg=152 guifg=#afd7d7
+hi bqnAsgn ctermfg=255 guifg=#eeeeee cterm=bold gui=bold
+hi bqnPunc ctermfg=244 guifg=#808080
+hi link bqnCom Comment
 " markdown: dim full-line background of ```bqn and ```js fences (syntax hl can't reach past EOL, so extmarks)
 hi MdBqnBg ctermbg=235 guibg=#262626
 let s:mdbqn = nvim_create_namespace('mdbqn')
@@ -129,11 +159,10 @@ aug Vimrc
   au!
   au BufRead,BufNewFile * if getline(1) =~ '^#!.*bqn$' | setf bqn | endif
   au BufRead,BufNewFile *.bqn setf bqn
-  au FileType bqn syn match bqncom "#.*$" | hi link bqncom Comment
+  au FileType bqn call BqnSyn('')
   au FileType bqn setl sts=2 ts=2 sw=2 et cms=#%s
-  au FileType markdown syn match bqncom "#.*$" contained | hi link bqncom Comment  " ```bqn fences: same highlighting as .bqn files
   au FileType markdown setl sts=2 ts=2 sw=2 et
-  au FileType markdown syn region mdbqn matchgroup=markdownCodeDelimiter start="^\s*```\s*bqn\s*$" end="^\s*```\s*$" keepend contains=bqncom
+  au FileType markdown call BqnSyn(' contained') | syn region mdbqn matchgroup=markdownCodeDelimiter start="^\s*```\s*bqn\s*$" end="^\s*```\s*$" keepend contains=@bqnAll
   au FileType,TextChanged,TextChangedI * if &ft ==# 'markdown' | call MdBqnBg() | endif
   au FileType yaml setl ai< ci< si<
   au ModeChanged *:R* sil! iunmap jk
