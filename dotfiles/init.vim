@@ -118,6 +118,7 @@ hi bqnStr  ctermfg=152 guifg=#afd7d7
 hi bqnAsgn ctermfg=255 guifg=#eeeeee cterm=bold gui=bold
 hi bqnPunc ctermfg=244 guifg=#808080
 hi link bqnCom Comment
+hi Todo ctermfg=226 ctermbg=NONE guifg=#ffff00 guibg=NONE cterm=bold gui=bold|                   " TODO/FIXME in comments (js etc): default black-on-yellow was unreadable
 " markdown: dim full-line background of ```bqn and ```js fences (syntax hl can't reach past EOL, so extmarks)
 hi MdBqnBg ctermbg=235 guibg=#262626
 let s:mdbqn = nvim_create_namespace('mdbqn')
