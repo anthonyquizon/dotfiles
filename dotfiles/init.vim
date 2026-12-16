@@ -26,6 +26,7 @@ com! -bang -nargs=* Rg call fzf#vim#grep('rg --column --line-number --no-heading
 com! -bang Dirs call fzf#run(fzf#wrap(#{source: 'fd -t d --hidden --no-ignore --exclude .git', sink: 'e', options: '--preview "ls -la {}"'}, <bang>0))
 nn <leader>d <Cmd>Dirs<CR>|                                                                     " fzf directories
 nn <leader><leader> <Cmd>Files<CR>| nn <leader>/ <Cmd>Rg<CR>| nn <leader>. <Cmd>BLines<CR>| nn <leader>m <Cmd>History<CR>
+nn <leader>_ <Cmd>e _.bqn<CR>|                                                                    " open scratch _.bqn in cwd
 
 " per git project session state, shared between vim instances
 fu! GitRoot()
