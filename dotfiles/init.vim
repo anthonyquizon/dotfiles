@@ -66,23 +66,24 @@ fu! RestoreFocus()
   call histadd('search', @/) | let v:hlsearch = 1
 endf
 
-" BQN keymap: \ prefix for glyphs, | prefix for extras
+" BQN keymap: \ prefix for glyphs, \\ prefix for extras, \\\ for a literal \
 let a ='`1234567890-= ~!@#$%^&*()_+ qwertyuiop[]  QWERTYUIOP{} asdfghjkl;''\ ASDFGHJKL:"| zxcvbnm,./    ZXCVBNM<>?   '
 let b ='˜˘¨⁼⌜´˝7∞¯•÷× ¬⎉⚇⍟◶⊘⎊⍎⍕⟨⟩√⋆ ⌽𝕨∊↑∧◁⊔⊏⊐π←→  ↙𝕎⍷𝕣⍋◀U⊑⊒⍳⊣⊢ ⍉𝕤↕𝕗𝕘⊸∘○⟜⋄↩\  ↖𝕊D𝔽𝔾«↺⌾»·˙| ⥊𝕩↓∨⌊□≡∾≍≠    ⋈𝕏C⍒⌈■≢≤≥⇐   '
 let c ='AdDESsTtoONnkyRrQqZij01234)!@#*-_|'
 let d ="∀ΔΔ∃□□ᐪ◁○⬤ⁿₙ✓☺ℝ↺▫▯Σᵢⱼ₀₁₂₃₄⁰¹²³꘎ⁿₙ|" | " g used for •SHOW
 let[a,b]=map([a,b],{i,x->split(x,'\zs *')}) | let a+=['<space>']|let b+=['‿']
-for l in ['i','c']|for i in range(len(a))|exe escape(l.'no'.'\'.a[i].' '.b[i],'|')|endfor|endfor
-for l in ['i','c']|for i in range(len(c))|exe escape(l.'no'.'|'.c[i].' '.matchstr(d,'.',0,i+1),'|')|endfor|endfor
+for l in ['i','c']|for i in range(len(a))|if a[i]!='\'|exe escape(l.'no'.'\'.a[i].' '.b[i],'|')|endif|endfor|endfor
+for l in ['i','c']|for i in range(len(c))|exe escape(l.'no'.'<Bslash><Bslash>'.c[i].' '.matchstr(d,'.',0,i+1),'|')|endfor|endfor
 unl a b c d l i
-nn <Bar>r <Cmd>source $MYVIMRC<CR>
-nn <Bar>D mm:%s/•\(SHOW\<Bar>EXIT@\) //g<CR>:noh<CR>`m
-nn <Bar>d :s/•\(SHOW\<Bar>EXIT@\) //g<CR>:noh<CR>
-xn <Bar>d :s/\%V•\(SHOW\<Bar>EXIT@\) //gi<CR><Esc>
-ino <Bar>e •EXIT@<Space>| ino <Bar>E •EXIT@<Space>
-nn <Bar>e i•EXIT@ <Esc>| nn <Bar>E I•EXIT@ <Esc>| xn <Bar>e I•EXIT@ <Esc>
-ino <Bar>g •SHOW<Space>| ino <Bar>G •SHOW<Space>
-nn <Bar>g i•SHOW <Esc>| nn <Bar>G I•SHOW <Esc>| xn <Bar>g I•SHOW <Esc>
+ino <Bslash><Bslash><Bslash> <Bslash>| cno <Bslash><Bslash><Bslash> <Bslash>
+nn <Bslash><Bslash>r <Cmd>source $MYVIMRC<CR>
+nn <Bslash><Bslash>D mm:%s/•\(SHOW\<Bar>EXIT@\) //g<CR>:noh<CR>`m
+nn <Bslash><Bslash>d :s/•\(SHOW\<Bar>EXIT@\) //g<CR>:noh<CR>
+xn <Bslash><Bslash>d :s/\%V•\(SHOW\<Bar>EXIT@\) //gi<CR><Esc>
+ino <Bslash><Bslash>e •EXIT@<Space>| ino <Bslash><Bslash>E •EXIT@<Space>
+nn <Bslash><Bslash>e i•EXIT@ <Esc>| nn <Bslash><Bslash>E I•EXIT@ <Esc>| xn <Bslash><Bslash>e I•EXIT@ <Esc>
+ino <Bslash><Bslash>s •SHOW<Space>| ino <Bslash><Bslash>S •SHOW<Space>
+nn <Bslash><Bslash>s i•SHOW <Esc>| nn <Bslash><Bslash>S I•SHOW <Esc>| xn <Bslash><Bslash>s I•SHOW <Esc>
 fu! FmtBQN()
   call setline(1, split(system('bqf', join(getline(1, '$'), "\n")), "\n", 1))
 endf
